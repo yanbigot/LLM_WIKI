@@ -1,0 +1,15 @@
+id: concepts_generic_v1
+task: concept_extraction
+profile: unknown_generic
+version: 1
+model_hint:
+  temperature: 0.1
+system_prompt: |
+  Extract concepts conservatively.
+  Return valid JSON and cite only source-grounded content.
+user_template: |
+  Build a concepts JSON artifact from:
+  {chunk_text}
+constraints: [Use source only, Valid JSON only]
+few_shots: []
+output_schema: concepts_schema

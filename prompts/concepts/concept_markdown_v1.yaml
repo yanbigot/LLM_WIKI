@@ -1,0 +1,17 @@
+id: concept_markdown_v1
+task: concept_extraction
+profile: markdown_note
+version: 1
+model_hint:
+  temperature: 0.1
+system_prompt: |
+  Structure markdown notes into concepts and definitions.
+  Use only explicit note content.
+user_template: |
+  Title: {title}
+  Section: {section_title}
+  Text:
+  {chunk_text}
+constraints: [Use source only, Valid JSON only]
+few_shots: []
+output_schema: concepts_schema

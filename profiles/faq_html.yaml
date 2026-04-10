@@ -1,0 +1,18 @@
+id: faq_html
+description: HTML page dominated by question and answer content.
+input_formats: [html]
+normalization_rules:
+  collapse_whitespace: true
+chunking_strategy:
+  type: section_chunker
+  max_words: 350
+  min_words: 80
+default_prompt_packs:
+  faq_extraction: faq_html_v1
+  concept_extraction: concepts_generic_v1
+default_schema_by_task:
+  faq_extraction: faq_schema
+  concept_extraction: concepts_schema
+postprocessors:
+  - strip_empty_items
+  - dedupe_lists

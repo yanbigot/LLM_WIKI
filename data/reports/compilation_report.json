@@ -1,0 +1,12 @@
+{
+  "task": "faq_extraction",
+  "documents": 0,
+  "chunks": 0,
+  "successes": 0,
+  "failures": 0,
+  "repairs": 0,
+  "profile_distribution": {},
+  "task_distribution": {
+    "faq_extraction": 0
+  }
+}

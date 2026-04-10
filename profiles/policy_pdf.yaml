@@ -1,0 +1,24 @@
+id: policy_pdf
+description: PDF procedural or normative document with explicit rules and exceptions.
+input_formats: [pdf]
+normalization_rules:
+  strip_repeated_headers: true
+  strip_repeated_footers: true
+  collapse_whitespace: true
+chunking_strategy:
+  type: section_chunker
+  max_words: 450
+  min_words: 120
+default_prompt_packs:
+  faq_extraction: faq_policy_v1
+  rules_extraction: rules_policy_v1
+  concept_extraction: concepts_policy_v1
+  entity_relation_extraction: entities_policy_v1
+default_schema_by_task:
+  faq_extraction: faq_schema
+  rules_extraction: rules_schema
+  concept_extraction: concepts_schema
+  entity_relation_extraction: entity_relation_schema
+postprocessors:
+  - strip_empty_items
+  - dedupe_lists

@@ -1,0 +1,16 @@
+id: meeting_unknown_generic_v1
+task: meeting_extraction
+profile: unknown_generic
+version: 1
+model_hint:
+  temperature: 0.1
+system_prompt: |
+  If the text contains meeting-like content, structure it conservatively.
+  Otherwise keep arrays empty and summarize minimally.
+  Return valid JSON.
+user_template: |
+  Text:
+  {chunk_text}
+constraints: [Use source only, Valid JSON only]
+few_shots: []
+output_schema: meeting_schema

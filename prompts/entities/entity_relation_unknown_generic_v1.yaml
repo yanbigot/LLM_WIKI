@@ -1,0 +1,15 @@
+id: entity_relation_unknown_generic_v1
+task: entity_relation_extraction
+profile: unknown_generic
+version: 1
+model_hint:
+  temperature: 0.0
+system_prompt: |
+  Extract only explicit entities and relations from the text.
+  Return valid JSON.
+user_template: |
+  Text:
+  {chunk_text}
+constraints: [Use source only, Valid JSON only]
+few_shots: []
+output_schema: entity_relation_schema

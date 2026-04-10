@@ -1,0 +1,17 @@
+id: markdown_note
+description: Markdown notes with headings and local documentation.
+input_formats: [md]
+normalization_rules:
+  collapse_whitespace: true
+chunking_strategy:
+  type: section_chunker
+  max_words: 400
+  min_words: 100
+default_prompt_packs:
+  concept_extraction: concept_markdown_v1
+  faq_extraction: faq_generic_v1
+default_schema_by_task:
+  concept_extraction: concepts_schema
+  faq_extraction: faq_schema
+postprocessors:
+  - dedupe_lists

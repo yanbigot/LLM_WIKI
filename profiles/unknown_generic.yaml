@@ -1,0 +1,24 @@
+id: unknown_generic
+description: Safe fallback profile for unclassified sources.
+input_formats: [txt, md, html, pdf]
+normalization_rules:
+  collapse_whitespace: true
+chunking_strategy:
+  type: section_chunker
+  max_words: 350
+  min_words: 80
+default_prompt_packs:
+  faq_extraction: faq_extraction_unknown_generic_v1
+  rules_extraction: rules_unknown_generic_v1
+  concept_extraction: concepts_generic_v1
+  entity_relation_extraction: entity_relation_unknown_generic_v1
+  meeting_extraction: meeting_unknown_generic_v1
+default_schema_by_task:
+  faq_extraction: faq_schema
+  rules_extraction: rules_schema
+  concept_extraction: concepts_schema
+  entity_relation_extraction: entity_relation_schema
+  meeting_extraction: meeting_schema
+postprocessors:
+  - strip_empty_items
+  - dedupe_lists

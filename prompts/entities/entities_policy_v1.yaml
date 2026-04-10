@@ -1,0 +1,15 @@
+id: entities_policy_v1
+task: entity_relation_extraction
+profile: policy_pdf
+version: 1
+model_hint:
+  temperature: 0.0
+system_prompt: |
+  Extract named entities and explicit relations only.
+  Return strict JSON only.
+user_template: |
+  Extract entities and relations from:
+  {chunk_text}
+constraints: [Use source only, Valid JSON only]
+few_shots: []
+output_schema: entity_relation_schema

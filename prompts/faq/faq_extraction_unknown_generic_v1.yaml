@@ -1,0 +1,18 @@
+id: faq_extraction_unknown_generic_v1
+task: faq_extraction
+profile: unknown_generic
+version: 1
+model_hint:
+  temperature: 0.1
+system_prompt: |
+  You convert text chunks into conservative FAQ knowledge.
+  Use only source text.
+  Return strict JSON only.
+user_template: |
+  Extract a minimal FAQ structure from this text.
+  Title: {title}
+  Text:
+  {chunk_text}
+constraints: [Use source only, Valid JSON only]
+few_shots: []
+output_schema: faq_schema

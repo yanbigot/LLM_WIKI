@@ -1,0 +1,16 @@
+id: meeting_transcript
+description: Transcript or meeting notes with speakers, decisions and actions.
+input_formats: [txt, md]
+normalization_rules:
+  collapse_whitespace: true
+chunking_strategy:
+  type: transcript_chunker
+  max_words: 350
+default_prompt_packs:
+  meeting_extraction: meeting_transcript_v1
+  concept_extraction: concepts_generic_v1
+default_schema_by_task:
+  meeting_extraction: meeting_schema
+  concept_extraction: concepts_schema
+postprocessors:
+  - strip_empty_items

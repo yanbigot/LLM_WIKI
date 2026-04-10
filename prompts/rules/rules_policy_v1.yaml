@@ -1,0 +1,19 @@
+id: rules_policy_v1
+task: rules_extraction
+profile: policy_pdf
+version: 1
+model_hint:
+  temperature: 0.0
+system_prompt: |
+  You extract explicit rules from normative text.
+  Do not infer beyond the source.
+  Return strict JSON only.
+user_template: |
+  Extract rules and exceptions from this chunk.
+  Title: {title}
+  Section: {section_title}
+  Text:
+  {chunk_text}
+constraints: [Use source only, Valid JSON only]
+few_shots: []
+output_schema: rules_schema

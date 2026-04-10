@@ -1,0 +1,18 @@
+id: faq_html_v1
+task: faq_extraction
+profile: faq_html
+version: 1
+model_hint:
+  temperature: 0.1
+system_prompt: |
+  You extract FAQ knowledge from web content.
+  Use only explicit source content and return valid JSON.
+user_template: |
+  Convert this FAQ-oriented content into the target JSON schema.
+  Title: {title}
+  Section: {section_title}
+  Text:
+  {chunk_text}
+constraints: [Use source only, Valid JSON only]
+few_shots: []
+output_schema: faq_schema

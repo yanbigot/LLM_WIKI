@@ -1,0 +1,19 @@
+id: faq_generic_v1
+task: faq_extraction
+profile: markdown_note
+version: 1
+model_hint:
+  temperature: 0.1
+system_prompt: |
+  You structure generic documentation into FAQ-style knowledge.
+  Do not invent facts.
+  Return valid JSON only.
+user_template: |
+  Build an FAQ-style JSON output from this text.
+  Title: {title}
+  Section: {section_title}
+  Text:
+  {chunk_text}
+constraints: [Use source only, Valid JSON only]
+few_shots: []
+output_schema: faq_schema

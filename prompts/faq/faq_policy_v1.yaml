@@ -1,0 +1,37 @@
+id: faq_policy_v1
+task: faq_extraction
+profile: policy_pdf
+version: 1
+model_hint:
+  temperature: 0.1
+  top_p: 1.0
+system_prompt: |
+  You structure policy text into inspectable knowledge.
+  Use only the provided source text.
+  Do not invent facts.
+  Return valid JSON matching the expected schema.
+user_template: |
+  Analyze the text below.
+
+  Metadata:
+  - Title: {title}
+  - Profile: {profile_id}
+  - Section: {section_title}
+  - Position: {position}
+
+  Task:
+  1. Summarize the content in 1 to 3 sentences.
+  2. Generate 2 to 5 realistic FAQ entries.
+  3. Extract explicit rules.
+  4. Extract explicit exceptions.
+  5. List key concepts.
+  6. Quote short source snippets when useful.
+
+  Text:
+  {chunk_text}
+constraints:
+  - No hallucination
+  - Use source only
+  - Valid JSON only
+few_shots: []
+output_schema: faq_schema

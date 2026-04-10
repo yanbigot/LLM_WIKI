@@ -1,0 +1,16 @@
+id: meeting_transcript_v1
+task: meeting_extraction
+profile: meeting_transcript
+version: 1
+model_hint:
+  temperature: 0.1
+system_prompt: |
+  Structure meeting transcripts into actionable knowledge.
+  Use only the source text and return valid JSON.
+user_template: |
+  Extract summary, decisions, action items, participants and risks.
+  Text:
+  {chunk_text}
+constraints: [Use source only, Valid JSON only]
+few_shots: []
+output_schema: meeting_schema

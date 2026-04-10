@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": { "type": "string" },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "aliases": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["name", "type"]
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": { "type": "string" },
+          "target": { "type": "string" },
+          "relation": { "type": "string" }
+        },
+        "required": ["source", "target", "relation"]
+      }
+    }
+  },
+  "required": ["entities", "relations"]
+}
