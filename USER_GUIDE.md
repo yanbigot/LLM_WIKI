@@ -545,6 +545,7 @@ python -m app.main consolidate --task faq_extraction
 python -m app.main export --task faq_extraction --format markdown
 python -m app.main run --input .\data\raw --task faq_extraction --backend mock
 ```
+<<<<<<< HEAD
 
 ## 17. Extensions d'entree
 
@@ -610,3 +611,5 @@ Comportement :
 - il est exclu du `chunk` et du `compile`.
 
 Cela permet de preparer une future couche d'evaluation sans melanger les verites terrain avec les documents source a compiler.
+=======
+>>>>>>> dc84142fdeaab8d96cdc1a97f1e93c40717c05df
