@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from app.loaders.base import BaseLoader
+from app.loaders.csv_loader import infer_document_role
 from app.models.document import Document
 from app.utils.ids import make_doc_id
 
@@ -24,5 +25,5 @@ class PDFLoader(BaseLoader):
             source_type="pdf",
             title=(reader.metadata.title if reader.metadata else None) or path.stem,
             raw_text=text,
-            metadata={"pages": len(reader.pages), "suffix": path.suffix.lower()},
+            metadata={"pages": len(reader.pages), "suffix": path.suffix.lower(), "document_role": infer_document_role(path)},
         )

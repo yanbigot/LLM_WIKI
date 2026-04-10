@@ -1,0 +1,18 @@
+id: faq_spreadsheet
+description: Spreadsheet-based FAQ or support knowledge stored in CSV or Excel tables.
+input_formats: [csv, xlsx]
+normalization_rules:
+  collapse_whitespace: true
+chunking_strategy:
+  type: section_chunker
+  max_words: 320
+  min_words: 60
+default_prompt_packs:
+  faq_extraction: faq_spreadsheet_v1
+  concept_extraction: concepts_generic_v1
+default_schema_by_task:
+  faq_extraction: faq_schema
+  concept_extraction: concepts_schema
+postprocessors:
+  - strip_empty_items
+  - dedupe_lists

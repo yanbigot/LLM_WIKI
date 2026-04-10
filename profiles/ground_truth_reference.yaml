@@ -1,0 +1,12 @@
+id: ground_truth_reference
+description: Reference document used as evaluation input, not as source for compilation.
+input_formats: [json, csv, xlsx]
+normalization_rules:
+  collapse_whitespace: true
+chunking_strategy:
+  type: section_chunker
+  max_words: 100
+  min_words: 20
+default_prompt_packs: {}
+default_schema_by_task: {}
+postprocessors: []

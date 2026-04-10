@@ -26,6 +26,8 @@ def chunk_documents(normalized_dir: Path, chunks_dir: Path, profile_registry: So
     created: list[str] = []
     for json_file in list_json_files(normalized_dir):
         normalized = NormalizedDocument.model_validate(load_json(json_file))
+        if normalized.metadata.get("document_role") == "ground_truth":
+            continue
         profile = profile_registry.get(normalized.profile_id or "unknown_generic")
         payload = {
             "doc_id": normalized.doc_id,

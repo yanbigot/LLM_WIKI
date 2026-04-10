@@ -1,4 +1,4 @@
-SUPPORTED_INPUT_SUFFIXES = {".txt", ".md", ".html", ".pdf"}
+SUPPORTED_INPUT_SUFFIXES = {".txt", ".md", ".html", ".pdf", ".csv", ".xlsx", ".pptx", ".json"}
 SUPPORTED_TASKS = {
     "faq_extraction",
     "rules_extraction",

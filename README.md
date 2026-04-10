@@ -2,6 +2,8 @@
 
 Local Python toolchain to compile mixed documents into structured, inspectable knowledge artifacts.
 
+Detailed user documentation is available in `USER_GUIDE.md`.
+
 ## Scope
 
 The project is a batch compiler, not a chatbot. It ingests local files, normalizes them, classifies their source profile, chunks them, routes each chunk through a prompt pack, validates the response, optionally repairs invalid JSON, consolidates document-level artifacts, and exports reusable outputs.
@@ -12,6 +14,10 @@ The project is a batch compiler, not a chatbot. It ingests local files, normaliz
 - `.md`
 - `.html`
 - `.pdf`
+- `.csv`
+- `.xlsx`
+- `.pptx`
+- `.json` for ground truth references
 
 ## Supported tasks
 

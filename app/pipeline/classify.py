@@ -11,11 +11,17 @@ from app.utils.io import list_json_files, load_json, save_json
 def classify_profile(normalized_doc: NormalizedDocument) -> str:
     text = normalized_doc.normalized_text[:4000].lower()
     source_type = normalized_doc.metadata.get("source_type")
+    if normalized_doc.metadata.get("document_role") == "ground_truth":
+        return "ground_truth_reference"
+    if source_type in {"csv", "xlsx"} and has_faq_signals(text):
+        return "faq_spreadsheet"
     if looks_like_transcript(text):
         return "meeting_transcript"
     if source_type == "html" and has_faq_signals(text):
         return "faq_html"
     if source_type == "pdf" and has_policy_signals(text):
+        return "policy_pdf"
+    if source_type == "pptx" and has_policy_signals(text):
         return "policy_pdf"
     if source_type in {"md", "markdown"}:
         return "markdown_note"
