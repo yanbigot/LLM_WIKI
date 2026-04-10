@@ -1,57 +1,63 @@
 # Guide Utilisateur
 
-## 1. Objectif du projet
+## 1. Vue d'ensemble
 
-`Knowledge Compiler` est un compilateur batch de connaissance.
+`Knowledge Compiler` est un outil batch local en Python.
 
-Il prend un corpus local de documents, le transforme en texte exploitable, le structure avec un backend LLM, valide les sorties, conserve les artefacts intermédiaires et produit des exports réutilisables pour :
+Son rôle est de transformer un corpus documentaire hétérogène en artefacts de connaissance structurés, inspectables et réutilisables.
 
-- un wiki Markdown ;
-- une FAQ Markdown ;
-- des JSON consolidés ;
-- des sorties entités / relations ;
-- des résumés de corpus.
+Le pipeline :
 
-Le projet n'est pas un chatbot.  
-La vérité reste dans les documents sources.
+1. ingère les fichiers source ;
+2. normalise leur contenu ;
+3. classe chaque document par profil ;
+4. découpe le contenu en chunks ;
+5. compile ces chunks avec un backend LLM ;
+6. valide et répare la sortie si nécessaire ;
+7. consolide les résultats ;
+8. exporte des formats lisibles.
 
-## 2. Ce que fait le pipeline
+Le système n'est pas un chatbot.  
+Les documents source restent la vérité de référence.
 
-Le pipeline suit cette chaîne :
+## 2. Formats d'entrée pris en charge
 
-1. `ingest`
-   Lit les fichiers du corpus et les convertit en objets `Document`.
-2. `normalize`
-   Nettoie le texte pour le rendre homogène et exploitable.
-3. `classify`
-   Attribue un profil de source au document.
-4. `chunk`
-   Découpe le document en unités sémantiques.
-5. `compile`
-   Sélectionne un prompt pack, appelle le backend LLM, parse la réponse, valide la structure et tente une réparation si nécessaire.
-6. `consolidate`
-   Regroupe les résultats valides au niveau document et corpus.
-7. `export`
-   Produit des formats lisibles pour usage humain ou intégration légère.
-
-## 3. Formats supportés
-
-Entrées :
+Documents source :
 
 - `.txt`
 - `.md`
 - `.html`
 - `.pdf`
+- `.csv`
+- `.xlsx`
+- `.pptx`
+- `.json`
 
-Profils de source :
+Documents de référence / test :
+
+- `.json`
+- `.csv`
+- `.xlsx`
+
+Cas particulier des ground truths :
+
+- si le chemin contient `ground_truth`, `ground-truth` ou `groundtruth`, le fichier est traité comme une référence de test ;
+- il est ingéré et normalisé ;
+- il est classé avec le profil `ground_truth_reference` ;
+- il n'est pas envoyé dans le flux métier de chunking / compilation.
+
+## 3. Profils de source disponibles
 
 - `policy_pdf`
+- `policy_docint_json`
 - `faq_html`
+- `faq_spreadsheet`
 - `meeting_transcript`
 - `markdown_note`
 - `unknown_generic`
+- `ground_truth_reference`
 
-Tâches :
+## 4. Tâches disponibles
 
 - `faq_extraction`
 - `rules_extraction`
@@ -59,19 +65,17 @@ Tâches :
 - `entity_relation_extraction`
 - `meeting_extraction`
 
-## 4. Installation
+## 5. Installation
 
-### 4.1 Prérequis
+### 5.1 Prérequis
 
 - Python `3.9+`
-- accès local au projet
+- PowerShell
 - optionnel :
-  - un serveur Ollama pour le backend `ollama`
-  - un endpoint compatible OpenAI pour le backend `openai`
+  - Ollama pour le backend `ollama`
+  - un endpoint compatible OpenAI API pour le backend `openai`
 
-### 4.2 Création d'environnement
-
-Sous PowerShell :
+### 5.2 Création de l'environnement
 
 ```powershell
 python -m venv .venv
@@ -79,55 +83,60 @@ python -m venv .venv
 pip install -e .[dev]
 ```
 
-### 4.3 Vérification rapide
+### 5.3 Dépendances utiles selon les formats
+
+Le projet inclut notamment :
+
+- `beautifulsoup4` pour HTML
+- `pypdf` pour PDF
+- `openpyxl` pour Excel
+- `python-pptx` pour PowerPoint
+- `httpx` pour les backends distants
+
+### 5.4 Vérification rapide
 
 ```powershell
 python -m app.main --help
 ```
 
-## 5. Préparer le corpus
+## 6. Organisation recommandée des données
 
-Déposer les fichiers source dans :
-
-`data/raw/`
+Placer les fichiers d'entrée dans `data/raw`.
 
 Exemples :
 
-- `data/raw/policy.txt`
-- `data/raw/faq.html`
-- `data/raw/meeting.md`
-- `data/raw/procedure.pdf`
+- `data/raw/policies/security_policy.pdf`
+- `data/raw/faq/help_center.html`
+- `data/raw/faq/support.csv`
+- `data/raw/faq/support.xlsx`
+- `data/raw/meetings/team_sync.md`
+- `data/raw/slides/project_overview.pptx`
+- `data/raw/ground_truths/faq_ground_truth.json`
 
-Conseils :
+## 7. Répertoires produits par le pipeline
 
-- éviter les documents corrompus ou scannés sans texte extractible ;
-- garder des fichiers nommés clairement ;
-- commencer avec un petit corpus pour valider le flux.
-
-## 6. Structure des dossiers de sortie
-
-Le pipeline écrit à chaque étape sur disque :
+Le pipeline écrit des artefacts à chaque étape.
 
 - `data/ingested`
-  Contient les documents bruts convertis en JSON.
+  Contient les objets `Document` sérialisés en JSON.
 - `data/normalized`
-  Contient le texte nettoyé et les sections détectées.
+  Contient les documents nettoyés et structurés.
 - `data/chunks`
-  Contient le découpage sémantique des documents.
+  Contient les chunks prêts pour compilation.
 - `data/compiled/<task>`
-  Contient les artefacts complets de compilation chunk par chunk.
+  Contient les résultats détaillés chunk par chunk.
 - `data/validated/<task>`
-  Contient le statut de validation et la sortie finale retenue.
+  Contient les sorties finales retenues après validation.
 - `data/consolidated/<task>`
-  Contient la consolidation au niveau document et corpus.
+  Contient les regroupements au niveau document et corpus.
 - `data/exports/<task>/<format>`
-  Contient les exports finaux lisibles.
+  Contient les fichiers d'export finaux.
 - `data/reports`
   Contient les rapports d'exécution et d'avertissements.
 
-## 7. Utilisation pas à pas
+## 8. Fonctionnement détaillé, étape par étape
 
-### 7.1 Étape 1 : ingestion
+### 8.1 Ingestion
 
 Commande :
 
@@ -135,19 +144,41 @@ Commande :
 python -m app.main ingest --input .\data\raw
 ```
 
-Ce qui se passe :
+Ce que fait cette étape :
 
-- le système parcourt le répertoire d'entrée ;
-- il choisit un loader selon l'extension ;
-- il lit le contenu dans un objet `Document` ;
-- il écrit un JSON par document dans `data/ingested`.
+- parcourt récursivement le répertoire d'entrée ;
+- choisit un loader selon l'extension ;
+- convertit chaque fichier en objet `Document` ;
+- écrit un fichier JSON dans `data/ingested`.
 
-À vérifier :
+Selon le format :
 
-- les fichiers JSON existent ;
-- `source_type`, `source_path` et `raw_text` sont présents.
+- `txt` / `md` : lecture brute du texte ;
+- `html` : lecture du fichier HTML brut ;
+- `pdf` : extraction du texte ;
+- `csv` : conversion des lignes en texte structuré ;
+- `xlsx` : conversion des feuilles Excel en texte structuré ;
+- `pptx` : extraction du texte slide par slide ;
+- `json` source : extraction du texte depuis la structure JSON ;
+- `json` Document Intelligence : récupération prioritaire du contenu OCR / layout consolidé ;
+- `json` ground truth : stockage comme document de référence.
 
-### 7.2 Étape 2 : normalisation
+Exemple pour un CSV FAQ :
+
+```text
+Row 1
+question: How do I reset my password?
+answer: Use the reset link.
+category: account
+```
+
+Ce qu'il faut vérifier :
+
+- qu'un JSON a été créé dans `data/ingested` ;
+- que `source_type` et `metadata` sont corrects ;
+- que `raw_text` est exploitable.
+
+### 8.2 Normalisation
 
 Commande :
 
@@ -155,22 +186,28 @@ Commande :
 python -m app.main normalize
 ```
 
-Ce qui se passe :
+Ce que fait cette étape :
 
-- les fichiers ingérés sont relus ;
-- le texte est nettoyé ;
-- pour HTML, les balises inutiles sont retirées ;
-- pour PDF, certaines lignes répétées peuvent être filtrées ;
-- les sections sont détectées ;
-- le résultat est écrit dans `data/normalized`.
+- recharge les documents ingérés ;
+- nettoie le texte ;
+- retire certaines structures inutiles ;
+- détecte des sections ;
+- écrit les résultats dans `data/normalized`.
 
-À vérifier :
+Détails par type :
+
+- HTML : suppression de `script`, `style`, `noscript`
+- PDF : tentative de retrait de lignes répétées
+- CSV / Excel : conservation du texte tabulaire déjà linéarisé
+- PPTX : conservation du texte extrait des slides
+
+Ce qu'il faut vérifier :
 
 - `normalized_text` est plus propre que `raw_text` ;
-- `sections` contient une structure lisible ;
-- `metadata.source_type` est conservé.
+- `sections` existe et contient un découpage plausible ;
+- `metadata.source_type` est toujours présent.
 
-### 7.3 Étape 3 : classification
+### 8.3 Classification
 
 Commande :
 
@@ -181,23 +218,34 @@ python -m app.main classify
 Override manuel possible :
 
 ```powershell
-python -m app.main classify --profile-override meeting_transcript
+python -m app.main classify --profile-override faq_spreadsheet
 ```
 
-Ce qui se passe :
+Ce que fait cette étape :
 
-- le système lit le texte normalisé ;
-- il détecte des signaux de transcript, FAQ, policy ou markdown ;
-- il assigne un `profile_id` ;
-- il réécrit le JSON normalisé avec ce profil.
+- relit le texte normalisé ;
+- détecte des signaux métier ;
+- attribue un `profile_id`.
+
+Exemples de routage :
+
+- HTML orienté questions / réponses : `faq_html`
+- CSV / Excel orienté FAQ : `faq_spreadsheet`
+- transcript de réunion : `meeting_transcript`
+- markdown documentaire : `markdown_note`
+- PDF normatif : `policy_pdf`
+- JSON Document Intelligence normatif : `policy_docint_json`
+- JSON FAQ ou table de questions / réponses : `faq_spreadsheet`
+- document non classé : `unknown_generic`
+- ground truth : `ground_truth_reference`
 
 Pourquoi c'est important :
 
-- le profil choisit le chunking ;
-- le profil choisit les prompt packs par défaut ;
-- le profil choisit les schémas par tâche.
+- le profil détermine le chunking ;
+- le profil détermine les prompt packs par défaut ;
+- le profil détermine les schémas de sortie.
 
-### 7.4 Étape 4 : chunking
+### 8.4 Chunking
 
 Commande :
 
@@ -205,20 +253,28 @@ Commande :
 python -m app.main chunk
 ```
 
-Ce qui se passe :
+Ce que fait cette étape :
 
-- le système charge chaque document normalisé ;
-- il lit la stratégie de chunking depuis le profil ;
-- il crée des `Chunk` avec `chunk_id`, `doc_id`, `profile_id`, position et texte ;
-- il écrit le résultat dans `data/chunks`.
+- charge les documents normalisés ;
+- lit la stratégie de chunking depuis le profil ;
+- crée des objets `Chunk` ;
+- écrit un fichier JSON par document dans `data/chunks`.
 
-À vérifier :
+Le chunk contient notamment :
 
-- les chunks ne sont ni trop vides ni trop longs ;
-- les positions sont cohérentes ;
-- les sections sont bien reflétées.
+- `chunk_id`
+- `doc_id`
+- `profile_id`
+- `section_title`
+- `text`
+- `position`
 
-### 7.5 Étape 5 : compilation
+Important :
+
+- les documents ground truth ne sont pas chunkés ;
+- ils restent disponibles dans `ingested` et `normalized`, mais sortent du flux métier ici.
+
+### 8.5 Compilation
 
 Commande avec backend de test :
 
@@ -238,8 +294,10 @@ Commande avec backend compatible OpenAI :
 python -m app.main compile --task faq_extraction --backend openai
 ```
 
-Options utiles :
+Options importantes :
 
+- `--task`
+- `--backend`
 - `--prompt-pack`
 - `--doc-id`
 - `--limit`
@@ -248,36 +306,34 @@ Options utiles :
 Exemples :
 
 ```powershell
-python -m app.main compile --task rules_extraction --backend ollama --limit 10
+python -m app.main compile --task faq_extraction --backend mock
+python -m app.main compile --task rules_extraction --backend ollama --limit 20
 python -m app.main compile --task concept_extraction --backend openai --doc-id notes-123456789abc
 python -m app.main compile --task faq_extraction --backend mock --dry-run
 ```
 
-Ce qui se passe précisément :
+Ce qui se passe exactement :
 
 1. le système charge les chunks ;
 2. il récupère le profil du document ;
-3. il choisit le prompt pack adapté ;
-4. il rend le `system_prompt` et le `user_prompt` avec les métadonnées du chunk ;
+3. il sélectionne un prompt pack ;
+4. il rend le `system_prompt` et le `user_prompt` ;
 5. il appelle le backend LLM ;
-6. il tente de parser la réponse en JSON ;
-7. il valide la sortie avec le schéma pydantic associé ;
-8. en cas d'échec, il tente une réparation JSON ;
-9. il écrit :
-   - le prompt rendu ;
-   - la réponse brute ;
-   - la sortie parsée ;
-   - la sortie réparée si applicable ;
-   - le statut de validation.
+6. il parse la réponse en JSON ;
+7. il valide la structure avec le schéma attendu ;
+8. il tente une réparation si la sortie est invalide ;
+9. il écrit tous les artefacts dans `compiled` et `validated`.
 
-Où regarder :
+Ce qu'on retrouve dans `data/compiled/<task>` :
 
-- `data/compiled/<task>`
-- `data/validated/<task>`
-- `data/reports/compilation_report.json`
-- `data/reports/warnings_report.json`
+- le prompt rendu ;
+- la réponse brute du modèle ;
+- la sortie parsée ;
+- la sortie réparée si disponible ;
+- le statut de validation ;
+- les warnings.
 
-### 7.6 Étape 6 : consolidation
+### 8.6 Consolidation
 
 Commande :
 
@@ -285,19 +341,23 @@ Commande :
 python -m app.main consolidate --task faq_extraction
 ```
 
-Ce qui se passe :
+Ce que fait cette étape :
 
-- seuls les résultats validés sont pris ;
-- les artefacts d'un même document sont regroupés ;
-- les listes sont dédupliquées ;
-- un résumé corpus est produit.
+- lit les sorties validées ;
+- ignore les sorties invalides ;
+- regroupe les artefacts valides au niveau document ;
+- déduplique certains éléments ;
+- génère un `corpus_summary.json`.
 
-Résultat :
+Exemple de résultat consolidé pour `faq_extraction` :
 
-- un fichier consolidé par document ;
-- `corpus_summary.json`.
+- résumé du document ;
+- liste FAQ ;
+- règles ;
+- exceptions ;
+- concepts.
 
-### 7.7 Étape 7 : export
+### 8.7 Export
 
 Export JSON :
 
@@ -317,13 +377,12 @@ Export FAQ Markdown :
 python -m app.main export --task faq_extraction --format faq_markdown
 ```
 
-Ce qui se passe :
+Ce que fait cette étape :
 
-- le système lit les sorties consolidées ;
-- il transforme le contenu dans le format demandé ;
-- il écrit les fichiers finaux dans `data/exports/<task>/<format>`.
+- transforme les sorties consolidées ;
+- les réécrit dans un format lisible et réutilisable.
 
-## 8. Exécution de bout en bout
+## 9. Exécution complète en une seule commande
 
 Commande :
 
@@ -342,12 +401,12 @@ Cette commande enchaîne :
 
 Note :
 
-- `run` ne lance pas automatiquement `export` ;
-- il faut lancer `export` ensuite selon le format voulu.
+- `run` n'exécute pas automatiquement `export` ;
+- lancer `export` ensuite selon le format voulu.
 
-## 9. Backends LLM
+## 10. Backends LLM
 
-### 9.1 Backend `mock`
+### 10.1 Backend `mock`
 
 Usage :
 
@@ -355,15 +414,15 @@ Usage :
 python -m app.main compile --task faq_extraction --backend mock
 ```
 
-Cas d'usage :
+Utilité :
 
-- test de pipeline ;
-- validation du stockage ;
-- développement sans LLM externe.
+- test rapide du pipeline ;
+- validation du stockage des artefacts ;
+- développement sans dépendance externe.
 
-### 9.2 Backend `ollama`
+### 10.2 Backend `ollama`
 
-Variables possibles :
+Variables d'environnement typiques :
 
 ```powershell
 $env:OLLAMA_BASE_URL="http://localhost:11434"
@@ -376,9 +435,9 @@ Puis :
 python -m app.main compile --task faq_extraction --backend ollama
 ```
 
-### 9.3 Backend `openai`
+### 10.3 Backend `openai`
 
-Variables possibles :
+Variables d'environnement typiques :
 
 ```powershell
 $env:OPENAI_API_KEY="your_api_key"
@@ -392,31 +451,114 @@ Puis :
 python -m app.main compile --task faq_extraction --backend openai
 ```
 
-## 10. Choisir la bonne tâche
+## 11. Cas d'usage concrets
 
-Utiliser :
+### 11.1 Construire une FAQ à partir d'un CSV
 
-- `faq_extraction`
-  Pour construire des questions / réponses, règles, exceptions et concepts.
-- `rules_extraction`
-  Pour extraire principalement obligations, interdictions et exceptions.
-- `concept_extraction`
-  Pour bâtir une base de notions et définitions.
-- `entity_relation_extraction`
-  Pour construire des graphes légers d'entités et relations.
-- `meeting_extraction`
-  Pour extraire résumés, décisions, actions, participants et risques.
+```powershell
+python -m app.main ingest --input .\data\raw
+python -m app.main normalize
+python -m app.main classify
+python -m app.main chunk
+python -m app.main compile --task faq_extraction --backend ollama
+python -m app.main consolidate --task faq_extraction
+python -m app.main export --task faq_extraction --format faq_markdown
+```
 
-## 11. Comment lire les artefacts
+### 11.2 Compiler des slides PPTX en wiki Markdown
 
-### 11.1 Dans `compiled`
+```powershell
+python -m app.main ingest --input .\data\raw
+python -m app.main normalize
+python -m app.main classify
+python -m app.main chunk
+python -m app.main compile --task concept_extraction --backend ollama
+python -m app.main consolidate --task concept_extraction
+python -m app.main export --task concept_extraction --format markdown
+```
 
-Chaque fichier contient notamment :
+### 11.3 Préparer des ground truths sans les compiler
 
-- `chunk_id`
+Déposer les fichiers dans un chemin du type :
+
+- `data/raw/ground_truths/faq_ground_truth.json`
+- `data/raw/ground_truths/faq_ground_truth.csv`
+
+Puis lancer normalement :
+
+```powershell
+python -m app.main ingest --input .\data\raw
+python -m app.main normalize
+python -m app.main classify
+python -m app.main chunk
+```
+
+Résultat :
+
+- les ground truths sont présents dans `ingested` et `normalized` ;
+- ils ne sont pas présents dans `chunks`.
+
+## 12. Prompt packs, profils et schémas
+
+Le projet repose sur trois niveaux configurables.
+
+### 12.1 Profils
+
+Dans `profiles/*.yaml` :
+
+- stratégie de chunking ;
+- prompt packs par défaut ;
+- schémas par tâche ;
+- logique métier de routage.
+
+### 12.2 Prompt packs
+
+Dans `prompts/**/*.yaml` :
+
+- `system_prompt`
+- `user_template`
+- contraintes
+- hints de modèle
+- schéma attendu
+
+### 12.3 Schémas
+
+Dans `schemas/*.json` :
+
+- structure des sorties attendues ;
+- validation stricte ;
+- contrat de sortie stable.
+
+## 13. Comment lire les artefacts
+
+### 13.1 `ingested`
+
+On y trouve le document brut converti en JSON.
+
+Champs utiles :
+
 - `doc_id`
-- `task`
+- `source_path`
+- `source_type`
+- `raw_text`
+- `metadata`
+
+### 13.2 `normalized`
+
+On y trouve le texte nettoyé et les sections.
+
+Champs utiles :
+
+- `normalized_text`
+- `sections`
 - `profile_id`
+
+### 13.3 `compiled`
+
+On y trouve le détail complet de la compilation.
+
+Champs utiles :
+
 - `prompt_pack_id`
 - `schema_name`
 - `rendered_prompt`
@@ -426,93 +568,65 @@ Chaque fichier contient notamment :
 - `validation_passed`
 - `warnings`
 
-### 11.2 Dans `validated`
+### 13.4 `validated`
 
-Chaque fichier contient :
+On y trouve la sortie finale retenue pour la suite du pipeline.
 
-- le statut final de validation ;
-- la sortie retenue ;
-- les avertissements associés.
+### 13.5 `consolidated`
 
-### 11.3 Dans `consolidated`
+On y trouve les artefacts regroupés par document et par tâche.
 
-Chaque fichier rassemble tous les chunks valides d'un document pour une tâche donnée.
+### 13.6 `reports`
 
-## 12. Prompt packs et profils
+Fichiers attendus :
 
-Le comportement du système repose sur trois couches configurables :
+- `compilation_report.json`
+- `warnings_report.json`
 
-- `profiles/*.yaml`
-  Définissent les profils de source, les stratégies de chunking et les prompt packs par défaut.
-- `prompts/**/*.yaml`
-  Définissent les prompts utilisés pour chaque tâche et profil.
-- `schemas/*.json`
-  Définissent les structures de sortie attendues.
+## 14. Bonnes pratiques
 
-Conséquence pratique :
+- commencer avec `--backend mock` ;
+- tester d'abord sur 2 ou 3 documents ;
+- inspecter les chunks avant d'évaluer la qualité du LLM ;
+- utiliser `--profile-override` si la classification se trompe ;
+- traiter `unknown_generic` comme un signal de vigilance ;
+- conserver les ground truths séparés dans un dossier explicite ;
+- ne pas modifier les prompts dans le code, mais dans les fichiers YAML.
 
-- on peut changer un prompt pack sans modifier le code ;
-- on peut ajouter un nouveau profil ;
-- on peut faire évoluer un schéma de sortie de manière explicite.
+## 15. Dépannage
 
-## 13. Exemple de session complète
-
-### 13.1 Déposer les fichiers
-
-Mettre les sources dans `data/raw`.
-
-### 13.2 Compiler une FAQ wiki
-
-```powershell
-python -m app.main ingest --input .\data\raw
-python -m app.main normalize
-python -m app.main classify
-python -m app.main chunk
-python -m app.main compile --task faq_extraction --backend ollama
-python -m app.main consolidate --task faq_extraction
-python -m app.main export --task faq_extraction --format markdown
-python -m app.main export --task faq_extraction --format faq_markdown
-```
-
-### 13.3 Résultat attendu
-
-- artefacts intermédiaires sur disque ;
-- rapport de compilation ;
-- wiki Markdown ;
-- FAQ Markdown ;
-- JSON consolidés.
-
-## 14. Dépannage
-
-### 14.1 Aucune sortie dans `compiled`
+### 15.1 Aucun fichier dans `compiled`
 
 Vérifier :
 
-- que `chunk` a bien été exécuté ;
+- que `chunk` a été exécuté ;
 - que `data/chunks` contient des fichiers ;
-- que la tâche demandée existe ;
-- que le backend est joignable.
+- que la tâche choisie existe ;
+- que le backend est accessible.
 
-### 14.2 Erreurs de backend
+### 15.2 Les ground truths sont compilés par erreur
 
-Vérifier :
+Vérifier le chemin du fichier :
 
-- les variables d'environnement ;
-- l'URL du backend ;
-- le nom du modèle ;
-- la disponibilité réseau locale vers Ollama ou l'endpoint OpenAI.
+- il doit contenir `ground_truth`, `ground-truth` ou `groundtruth`.
 
-### 14.3 Profil mal choisi
+### 15.3 Un CSV FAQ est mal classé
 
 Utiliser :
 
 ```powershell
-python -m app.main classify --profile-override unknown_generic
+python -m app.main classify --profile-override faq_spreadsheet
 ```
 
-ou un autre profil explicite.
+### 15.4 Erreur avec Excel ou PowerPoint
 
-### 14.4 Sorties invalides
+Vérifier que les dépendances sont bien installées :
+
+```powershell
+pip install -e .[dev]
+```
+
+### 15.5 Sortie invalide du LLM
 
 Consulter :
 
@@ -520,16 +634,7 @@ Consulter :
 - `data/validated/<task>`
 - `data/reports/warnings_report.json`
 
-Le système tente déjà une réparation, mais une sortie invalide n'est pas consolidée silencieusement.
-
-## 15. Bonnes pratiques d'utilisation
-
-- commencer avec `mock` pour vérifier la chaîne de traitement ;
-- tester sur 2 ou 3 documents avant un corpus plus large ;
-- inspecter les chunks avant de juger la qualité du LLM ;
-- ajuster les prompt packs avant de modifier la logique applicative ;
-- traiter le profil `unknown_generic` comme un signal de vigilance ;
-- conserver les documents source comme référence finale.
+Le pipeline tente déjà une réparation, mais une sortie invalide n'est pas consolidée silencieusement.
 
 ## 16. Commandes les plus utiles
 
@@ -537,79 +642,12 @@ Le système tente déjà une réparation, mais une sortie invalide n'est pas con
 python -m app.main ingest --input .\data\raw
 python -m app.main normalize
 python -m app.main classify
-python -m app.main classify --profile-override policy_pdf
+python -m app.main classify --profile-override faq_spreadsheet
 python -m app.main chunk
 python -m app.main compile --task faq_extraction --backend mock
-python -m app.main compile --task rules_extraction --backend ollama --limit 20
+python -m app.main compile --task faq_extraction --backend ollama --limit 10
 python -m app.main consolidate --task faq_extraction
 python -m app.main export --task faq_extraction --format markdown
+python -m app.main export --task faq_extraction --format faq_markdown
 python -m app.main run --input .\data\raw --task faq_extraction --backend mock
 ```
-<<<<<<< HEAD
-
-## 17. Extensions d'entree
-
-Le projet prend maintenant aussi en charge :
-
-- `.csv`
-- `.xlsx`
-- `.pptx`
-- `.json` pour certains fichiers de ground truth
-
-### 17.1 FAQ tabulaires
-
-Les fichiers `csv` et `xlsx` sont convertis en texte structure ligne par ligne.
-
-Exemple de rendu interne :
-
-```text
-Row 1
-question: How do I reset my password?
-answer: Use the reset link.
-category: account
-```
-
-Les fichiers FAQ tabulaires peuvent etre classes dans le profil `faq_spreadsheet`.
-
-### 17.2 Presentations PowerPoint
-
-Les fichiers `pptx` sont ingeres slide par slide.
-Le texte de chaque forme textuelle est concatene dans le `raw_text`.
-
-Exemple de rendu interne :
-
-```text
-Slide 1
-Project Overview
-Migration Plan
-
-Slide 2
-Decision
-Move rollout to May
-```
-
-### 17.3 Ground truths
-
-Les fichiers de reference peuvent etre places dans un chemin contenant :
-
-- `ground_truth`
-- `ground-truth`
-- `groundtruth`
-
-Exemples :
-
-- `data/raw/ground_truths/faq_ground_truth.json`
-- `data/raw/ground_truths/faq_ground_truth.csv`
-- `data/raw/test_groundtruth.xlsx`
-
-Comportement :
-
-- le document est ingere ;
-- il est normalise ;
-- il est marque avec `metadata.document_role = "ground_truth"` ;
-- il est classe en `ground_truth_reference` ;
-- il est exclu du `chunk` et du `compile`.
-
-Cela permet de preparer une future couche d'evaluation sans melanger les verites terrain avec les documents source a compiler.
-=======
->>>>>>> dc84142fdeaab8d96cdc1a97f1e93c40717c05df

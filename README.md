@@ -17,7 +17,9 @@ The project is a batch compiler, not a chatbot. It ingests local files, normaliz
 - `.csv`
 - `.xlsx`
 - `.pptx`
-- `.json` for ground truth references
+- `.json` for raw documents and ground truth references
+
+Notable source profiles include `policy_pdf`, `policy_docint_json`, `faq_html`, `faq_spreadsheet`, `meeting_transcript`, `markdown_note`, and `unknown_generic`.
 
 ## Supported tasks
 

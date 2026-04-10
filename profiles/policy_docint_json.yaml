@@ -1,0 +1,22 @@
+id: policy_docint_json
+description: Document Intelligence JSON containing policy or procedural content extracted from source documents.
+input_formats: [json]
+normalization_rules:
+  collapse_whitespace: true
+chunking_strategy:
+  type: section_chunker
+  max_words: 450
+  min_words: 120
+default_prompt_packs:
+  faq_extraction: faq_policy_v1
+  rules_extraction: rules_policy_v1
+  concept_extraction: concepts_policy_v1
+  entity_relation_extraction: entities_policy_v1
+default_schema_by_task:
+  faq_extraction: faq_schema
+  rules_extraction: rules_schema
+  concept_extraction: concepts_schema
+  entity_relation_extraction: entity_relation_schema
+postprocessors:
+  - strip_empty_items
+  - dedupe_lists

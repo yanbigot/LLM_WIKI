@@ -7,6 +7,7 @@ from app.loaders.csv_loader import CSVLoader
 from app.loaders.excel_loader import ExcelLoader
 from app.loaders.ground_truth_json_loader import GroundTruthJSONLoader
 from app.loaders.html_loader import HTMLLoader
+from app.loaders.json_loader import JSONLoader
 from app.loaders.md_loader import MarkdownLoader
 from app.loaders.pdf_loader import PDFLoader
 from app.loaders.pptx_loader import PowerPointLoader
@@ -17,6 +18,7 @@ from app.utils.io import save_json
 def ingest_directory(input_dir: Path, output_dir: Path) -> list[str]:
     loaders = [
         GroundTruthJSONLoader(),
+        JSONLoader(),
         TxtLoader(),
         MarkdownLoader(),
         HTMLLoader(),

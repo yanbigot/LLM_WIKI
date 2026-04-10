@@ -20,3 +20,12 @@ def test_classify_spreadsheet_faq():
         metadata={"source_type": "csv", "document_role": "source"},
     )
     assert classify_profile(normalized) == "faq_spreadsheet"
+
+
+def test_classify_document_intelligence_policy_json():
+    normalized = NormalizedDocument(
+        doc_id="doc-3",
+        normalized_text="Security policy. Employees must badge in. Exception: escorted visitors.",
+        metadata={"source_type": "json", "document_role": "source", "json_kind": "document_intelligence"},
+    )
+    assert classify_profile(normalized) == "policy_docint_json"
